@@ -352,3 +352,13 @@ sqlcmd -S localhost -E -C -f 65001 -b -i sql\06_testler.sql
 ```
 
 Bu script sırasıyla envanter sayımını, istatistik prosedürlerini, özel sorguları ve bir ekleme → güncelleme → silme döngüsünün trigger'lar tarafından loglanmasını gösterir; test kaydı transaction geri alınarak temizlenir.
+
+---
+
+## 📝 Sürüm Notları
+
+| Tarih | Sürüm | Değişiklik |
+| --- | --- | --- |
+| 18.12.2026 | v0.1 | WinForms hasta takip otomasyonu ve SQL prosedürleri oluşturuldu |
+| 19.12.2026 | v0.9 | Trigger, index ve özel sorgu prosedürleri eklendi; ekran görüntüleri, ER diyagramı ve README hazırlandı |
+| 20.12.2026 | v1.0 | Proje dokümantasyonu ve sürüm notları güncellendi |
