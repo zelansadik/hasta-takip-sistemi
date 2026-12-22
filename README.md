@@ -29,7 +29,7 @@ Hasta kayıtlarının eklenmesi, listelenmesi, güncellenmesi, silinmesi; polikl
 | :---: | :---: |
 | ![Giriş](docs/ekranlar/giris.png) | ![Kayıt Ol](docs/ekranlar/kayit.png) |
 
-| Ana Sayfa — Hasta Kayıt Yönetimi (CRUD) | İstatistikler |
+| Ana Sayfa — Hasta Kayıt Yönetimi (CRUD) ve Akıllı Triyaj Butonu | İstatistikler |
 | :---: | :---: |
 | ![Ana Sayfa](docs/ekranlar/anasayfa.png) | ![İstatistikler](docs/ekranlar/istatistik.png) |
 
@@ -413,3 +413,4 @@ Bu script sırasıyla envanter sayımını, istatistik prosedürlerini, özel so
 | 19.12.2026 | v0.9 | Trigger, index ve özel sorgu prosedürleri eklendi; ekran görüntüleri, ER diyagramı ve README hazırlandı |
 | 20.12.2026 | v1.0 | Proje dokümantasyonu ve sürüm notları güncellendi |
 | 22.12.2026 | v1.1 | 🚦 Yaratıcı özellik eklendi: `sp_AkilliTriyaj` stored procedure'ü, `frmTriyaj` formu, ana sayfa TRİYAJ butonu, renk kodlu öncelik listesi ve puan gerekçeleri |
+| 22.12.2026 | v1.2 | 📸 Ana sayfa ekran görüntüsü güncellendi: `AKILLI TRİYAJ` butonu ve güncel hasta listesi görünür |
