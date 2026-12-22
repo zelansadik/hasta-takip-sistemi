@@ -35,6 +35,10 @@ EXEC dbo.sp_DurumDagilimi;
 EXEC dbo.sp_CinsiyetDagilimi;
 GO
 
+PRINT N'--- Akıllı triyaj (yaratıcı özellik) ---';
+EXEC dbo.sp_AkilliTriyaj;
+GO
+
 PRINT N'--- Trigger testi (transaction geri alınır) ---';
 BEGIN TRANSACTION;
 

@@ -64,6 +64,12 @@
     <Compile Include="frmistatistik.Designer.cs">
       <DependentUpon>frmistatistik.cs</DependentUpon>
     </Compile>
+    <Compile Include="frmTriyaj.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmTriyaj.Designer.cs">
+      <DependentUpon>frmTriyaj.cs</DependentUpon>
+    </Compile>
     <Compile Include="frmKayit.cs">
       <SubType>Form</SubType>
     </Compile>

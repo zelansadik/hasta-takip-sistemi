@@ -245,5 +245,11 @@ namespace HastaTakipSistemi
             frmistatistik fr = new frmistatistik();
             fr.Show();
         }
+
+        private void btnTriyaj_Click(object sender, EventArgs e)
+        {
+            frmTriyaj fr = new frmTriyaj();
+            fr.Show();
+        }
     }
 }

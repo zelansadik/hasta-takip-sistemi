@@ -33,6 +33,10 @@ Hasta kayıtlarının eklenmesi, listelenmesi, güncellenmesi, silinmesi; polikl
 | :---: | :---: |
 | ![Ana Sayfa](docs/ekranlar/anasayfa.png) | ![İstatistikler](docs/ekranlar/istatistik.png) |
 
+| Akıllı Triyaj — Hasta Öncelik Sırası (Yaratıcı Özellik) |
+| :---: |
+| ![Akıllı Triyaj](docs/ekranlar/triyaj.png) |
+
 ---
 
 ## ✨ Özellikler
@@ -41,6 +45,7 @@ Hasta kayıtlarının eklenmesi, listelenmesi, güncellenmesi, silinmesi; polikl
 - 🧾 Hasta ekleme, listeleme, güncelleme ve silme — tamamı stored procedure ile
 - 🏥 Poliklinik bölümleri ve hasta durumlarının (Muayene, Yatış, Yoğun Bakım, Acil) combo box'lara doldurulması
 - 📊 İstatistik formu: toplam hasta, yaş ortalaması, erkek/kadın hasta sayısı, ex hasta sayısı
+- 🚦 **Akıllı Triyaj (yaratıcı özellik):** `sp_AkilliTriyaj` ile kural tabanlı puanlama — hastalar Kırmızı / Sarı / Yeşil öncelik sırasına dizilir, her satır renklendirilir ve puan gerekçesi gösterilir
 - 🔎 Özel analitik sorgu prosedürleri: en çok kayıt olan bölümler, en yaşlı hastalar, aylık kayıt sayıları, durum ve cinsiyet dağılımı
 - 🪵 Trigger tabanlı denetim: her INSERT / UPDATE / DELETE işlemi `tbl_IslemLog` tablosuna otomatik yazılır
 - ⚡ Sorgu performansı için PK dışında 9 adet nonclustered index
@@ -138,7 +143,7 @@ erDiagram
 
 ## ⚙️ Stored Procedure'lar
 
-Veritabanında toplam **19** stored procedure bulunur. Tamamı [`sql/02_stored_procedures.sql`](sql/02_stored_procedures.sql) içinde tanımlıdır.
+Veritabanında toplam **20** stored procedure bulunur. Tamamı [`sql/02_stored_procedures.sql`](sql/02_stored_procedures.sql) içinde tanımlıdır.
 
 ### CRUD ve Uygulama Prosedürleri
 
@@ -152,6 +157,7 @@ Veritabanında toplam **19** stored procedure bulunur. Tamamı [`sql/02_stored_p
 | Kayıt | `KayitOl` | Yeni otomasyon kullanıcısı oluşturur | `frmKayit` |
 | Doldurma | `bolumDoldur` | Bölümleri combo box'a doldurur | `frmAnaSayfa` |
 | Doldurma | `durumDoldur` | Durumları combo box'a doldurur | `frmAnaSayfa` |
+| **Akıllı Triyaj** | `sp_AkilliTriyaj` | Kural tabanlı puanlama ile öncelik sırası ve gerekçe üretir | `frmTriyaj` |
 
 ### İstatistik Prosedürleri (`frmistatistik`)
 
@@ -163,7 +169,7 @@ Veritabanında toplam **19** stored procedure bulunur. Tamamı [`sql/02_stored_p
 | `sp_KadinHastaSayisi` | Kadın hasta sayısı | `3` |
 | `sp_ExHastaSayisi` | Ex hasta sayısı | `1` |
 
-> C# tarafında tüm bu çağrılar `CommandType = CommandType.StoredProcedure` ile yapılır. Projede **hiçbir formda gömülü SQL sorgusu yoktur** (13 `SqlCommand` çağrısının 13'ü de Stored Procedure'dür).
+> C# tarafında tüm bu çağrılar `CommandType = CommandType.StoredProcedure` ile yapılır. Projede **hiçbir formda gömülü SQL sorgusu yoktur** (14 `SqlCommand` çağrısının 14'ü de Stored Procedure'dür).
 
 ---
 
@@ -187,6 +193,47 @@ EXEC dbo.sp_AylikYatisSayilari;
 EXEC dbo.sp_DurumDagilimi;
 EXEC dbo.sp_CinsiyetDagilimi;
 ```
+
+---
+
+## 🚦 Akıllı Triyaj (Yaratıcı Özellik)
+
+`sp_AkilliTriyaj` stored procedure'ü hastaları **kural tabanlı** bir puanlamayla öncelik sırasına dizer; ana sayfadaki **AKILLI TRİYAJ** butonu `frmTriyaj` formunu açar. Amaç eğitim amaçlı bir önceliklendirme gösterimidir; **tıbbi tanı veya klinik karar değildir**.
+
+| Kriter | Koşul | Puan |
+| --- | --- | --- |
+| Yaş | 65 ve üzeri | +2 |
+| Yaş | 5 ve altı | +2 |
+| Ex hasta | `hExMi = 1` | +2 |
+| Durum | Acil | +6 |
+| Durum | Yoğun Bakım | +6 |
+| Durum | Yatış | +2 |
+| Kritik şikâyet | göğüs ağrısı, nefes darlığı, kanama, bilinç, felç | +4 |
+| Öncelikli şikâyet | ateş, karın ağrısı, baş ağrısı, kırık, bulantı | +1 |
+
+| Toplam Puan | Öncelik | Anlamı |
+| --- | --- | --- |
+| 6 – 14 | 🔴 Kırmızı | Acil öncelik |
+| 3 – 5 | 🟡 Sarı | Öncelikli |
+| 0 – 2 | 🟢 Yeşil | Normal sıra |
+
+`sp_AkilliTriyaj`; hasta bilgileriyle birlikte `TriyajPuani`, `Seviye` ve **hangi kuralın kaç puan getirdiğini** gösteren `Gerekce` kolonunu döndürür. Sonuçlar puana göre azalan sırada listelenir; `frmTriyaj` satırları seviyeye göre renklendirir ve Kırmızı / Sarı / Yeşil hasta sayılarını özet kutularında gösterir.
+
+```sql
+EXEC dbo.sp_AkilliTriyaj;
+```
+
+Örnek çıktı (7 hasta):
+
+| Hasta | Yaş | Şikâyet | Durum | Puan | Seviye | Gerekçe |
+| --- | --- | --- | --- | --- | --- | --- |
+| berfin hasçelik | 35 | karın ağrı | Acil | 7 | 🔴 Kırmızı | Acil durum (+6); Öncelikli şikâyet (+1); |
+| baran kaygun | 26 | kırık ayak | Acil | 7 | 🔴 Kırmızı | Acil durum (+6); Öncelikli şikâyet (+1); |
+| fikriye bozkuş | 20 | baş dönemsi | Acil | 7 | 🔴 Kırmızı | Acil durum (+6); Öncelikli şikâyet (+1); |
+| ahmet yılmaz | 35 | ateş | Yatış | 5 | 🟡 Sarı | Ex hasta (+2); Yatış (+2); Öncelikli şikâyet (+1); |
+| ceren ertuğrul | 10 | öigde bulantısı | Muayene | 1 | 🟢 Yeşil | Öncelikli şikâyet (+1); |
+| ela ünlü | 46 | göz bulanıklığı | Muayene | 0 | 🟢 Yeşil | Belirgin risk faktörü yok |
+| aleyna belen | 22 | kol ağrısı | Muayene | 0 | 🟢 Yeşil | Belirgin risk faktörü yok |
 
 ---
 
@@ -237,11 +284,12 @@ PK clustered index'lerine ek olarak sorgu performansı için tanımlanan **9 non
 | 1 | En az 3 tablo | ✅ 5 tablo | `tbl_HastaBilgi`, `tbl_Bolum`, `tbl_Durum`, `tbl_IslemLog`, `tbl_Login` |
 | 2 | Tabloların birbiriyle ilişkili olması | ✅ | `hBolum → tbl_Bolum`, `hDurum → tbl_Durum` FK'leri; `tbl_IslemLog` trigger'larla `tbl_HastaBilgi`'ye bağlı; `tbl_Login` kimlik doğrulama tablosu |
 | 3 | İlişkiler için diyagram | ✅ | `docs/er_diyagrami.png`, `docs/er_diyagrami.svg`, Mermaid diyagramı, SSMS `Diagram_0` |
-| 4 | Tüm CRUD işlemlerinin Stored Procedure ile yapılması | ✅ | `Kaydet`, `listele`, `guncelle`, `sil` — C#'ta 13/13 `SqlCommand` `CommandType.StoredProcedure` |
+| 4 | Tüm CRUD işlemlerinin Stored Procedure ile yapılması | ✅ | `Kaydet`, `listele`, `guncelle`, `sil` — C#'ta 14/14 `SqlCommand` `CommandType.StoredProcedure` |
 | 5 | Trigger ve index kullanımı | ✅ | 3 trigger (`sql/03_triggerlar.sql`), 9 nonclustered index (`sql/04_indexler.sql`) |
-| 6 | Özel sorgular | ✅ | 6 analitik prosedür (`sql/02_stored_procedures.sql`) |
-| 7 | Görsel programlama ile otomasyon | ✅ | C# WinForms: giriş, kayıt ol, ana sayfa (CRUD), istatistikler |
-| 8 | GitHub'a yükleme, farklı günlerde ≥3 commit, görsel README | ✅ | Bu depo, commit geçmişi ve bu `README.md` |
+| 6 | Özel sorgular | ✅ | 6 analitik prosedür + `sp_AkilliTriyaj` (`sql/02_stored_procedures.sql`) |
+| 7 | Görsel programlama ile otomasyon | ✅ | C# WinForms: giriş, kayıt ol, ana sayfa (CRUD), istatistikler, akıllı triyaj |
+| 8 | GitHub'a yükleme, farklı günlerde ≥3 commit, görsel README | ✅ | Bu depo (4 farklı günde commit), commit geçmişi ve bu `README.md` |
+| ★ | Yaratıcı özellik (öğretmen talebi) | ✅ | **Akıllı Triyaj:** kural tabanlı önceliklendirme, renk kodlu liste, puan gerekçesi (`frmTriyaj` + `sp_AkilliTriyaj`) |
 
 ---
 
@@ -320,7 +368,8 @@ HASTA TAKİP SİSTEMİ/
 │       ├── giris.png
 │       ├── kayit.png
 │       ├── anasayfa.png
-│       └── istatistik.png
+│       ├── istatistik.png
+│       └── triyaj.png
 ├── sql/
 │   ├── 00_veritabani_olustur.sql
 │   ├── 01_tablolar.sql
@@ -337,6 +386,7 @@ HASTA TAKİP SİSTEMİ/
     ├── Form1.cs                     # Giriş ekranı (girisYap)
     ├── frmKayit.cs                  # Kayıt ol ekranı (KayitOl)
     ├── frmAnaSayfa.cs               # Hasta CRUD + listeleme
+    ├── frmTriyaj.cs                 # Akıllı triyaj (sp_AkilliTriyaj)
     ├── frmistatistik.cs             # İstatistikler
     └── Resources/                   # Logo vb. kaynaklar
 ```
@@ -351,7 +401,7 @@ Veritabanı nesnelerini ve akışı doğrulamak için:
 sqlcmd -S localhost -E -C -f 65001 -b -i sql\06_testler.sql
 ```
 
-Bu script sırasıyla envanter sayımını, istatistik prosedürlerini, özel sorguları ve bir ekleme → güncelleme → silme döngüsünün trigger'lar tarafından loglanmasını gösterir; test kaydı transaction geri alınarak temizlenir.
+Bu script sırasıyla envanter sayımını, istatistik prosedürlerini, özel sorguları, akıllı triyaj çıktısını ve bir ekleme → güncelleme → silme döngüsünün trigger'lar tarafından loglanmasını gösterir; test kaydı transaction geri alınarak temizlenir.
 
 ---
 
@@ -362,3 +412,4 @@ Bu script sırasıyla envanter sayımını, istatistik prosedürlerini, özel so
 | 18.12.2026 | v0.1 | WinForms hasta takip otomasyonu ve SQL prosedürleri oluşturuldu |
 | 19.12.2026 | v0.9 | Trigger, index ve özel sorgu prosedürleri eklendi; ekran görüntüleri, ER diyagramı ve README hazırlandı |
 | 20.12.2026 | v1.0 | Proje dokümantasyonu ve sürüm notları güncellendi |
+| 22.12.2026 | v1.1 | 🚦 Yaratıcı özellik eklendi: `sp_AkilliTriyaj` stored procedure'ü, `frmTriyaj` formu, ana sayfa TRİYAJ butonu, renk kodlu öncelik listesi ve puan gerekçeleri |

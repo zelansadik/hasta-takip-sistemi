@@ -66,6 +66,7 @@
             this.btnSil = new System.Windows.Forms.Button();
             this.btnKaydet = new System.Windows.Forms.Button();
             this.btnListele = new System.Windows.Forms.Button();
+            this.btnTriyaj = new System.Windows.Forms.Button();
             this.tableLayoutPanel1.SuspendLayout();
             this.panel1.SuspendLayout();
             this.tableLayoutPanel2.SuspendLayout();
@@ -457,16 +458,18 @@
             // tableLayoutPanel4
             // 
             this.tableLayoutPanel4.BackColor = System.Drawing.SystemColors.Control;
-            this.tableLayoutPanel4.ColumnCount = 3;
-            this.tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 33.33333F));
-            this.tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 33.33333F));
-            this.tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 33.33333F));
+            this.tableLayoutPanel4.ColumnCount = 4;
+            this.tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
             this.tableLayoutPanel4.Controls.Add(this.btnİstatistik, 2, 1);
             this.tableLayoutPanel4.Controls.Add(this.btnFormuTemizle, 1, 1);
             this.tableLayoutPanel4.Controls.Add(this.btnGuncelle, 0, 1);
             this.tableLayoutPanel4.Controls.Add(this.btnSil, 2, 0);
             this.tableLayoutPanel4.Controls.Add(this.btnKaydet, 1, 0);
             this.tableLayoutPanel4.Controls.Add(this.btnListele, 0, 0);
+            this.tableLayoutPanel4.Controls.Add(this.btnTriyaj, 3, 0);
             this.tableLayoutPanel4.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tableLayoutPanel4.Location = new System.Drawing.Point(3, 489);
             this.tableLayoutPanel4.Name = "tableLayoutPanel4";
@@ -542,6 +545,21 @@
             this.btnListele.UseVisualStyleBackColor = true;
             this.btnListele.Click += new System.EventHandler(this.btnListele_Click);
             // 
+            // btnTriyaj
+            // 
+            this.btnTriyaj.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(118)))), ((int)(((byte)(110)))));
+            this.btnTriyaj.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnTriyaj.FlatAppearance.BorderSize = 0;
+            this.btnTriyaj.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnTriyaj.ForeColor = System.Drawing.Color.White;
+            this.btnTriyaj.Location = new System.Drawing.Point(888, 3);
+            this.btnTriyaj.Name = "btnTriyaj";
+            this.btnTriyaj.Size = new System.Drawing.Size(289, 56);
+            this.btnTriyaj.TabIndex = 7;
+            this.btnTriyaj.Text = "AKILLI TRİYAJ";
+            this.btnTriyaj.UseVisualStyleBackColor = false;
+            this.btnTriyaj.Click += new System.EventHandler(this.btnTriyaj_Click);
+            // 
             // frmAnaSayfa
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(144F, 144F);
@@ -604,6 +622,7 @@
         private System.Windows.Forms.Button btnSil;
         private System.Windows.Forms.Button btnKaydet;
         private System.Windows.Forms.Button btnListele;
+        private System.Windows.Forms.Button btnTriyaj;
         private System.Windows.Forms.ComboBox txtDurum;
         private System.Windows.Forms.Label lblEx;
     }

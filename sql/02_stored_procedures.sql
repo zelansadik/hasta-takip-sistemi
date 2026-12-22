@@ -243,5 +243,89 @@ BEGIN
 END;
 GO
 
+/* ------------------- Yaratıcı özellik: Akıllı Triyaj ---------------------- */
+/* Kural tabanlı önceliklendirme; tıbbi tanı/karar destek iddiası taşımaz.
+   Yaş, ex durumu, hasta durumu ve şikâyet anahtar kelimeleri puanlanır. */
+CREATE OR ALTER PROCEDURE dbo.sp_AkilliTriyaj
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    ;WITH Triyaj AS
+    (
+        SELECT
+            h.ID,
+            h.hAd + ' ' + h.hSoyad AS AdSoyad,
+            h.hYas,
+            h.hSikayet,
+            d.durumAd,
+            b.bolumAd,
+            h.hExMi,
+            (
+                CASE WHEN h.hYas >= 65 THEN 2 ELSE 0 END
+              + CASE WHEN h.hYas <= 5 THEN 2 ELSE 0 END
+              + CASE WHEN h.hExMi = 1 THEN 2 ELSE 0 END
+              + CASE
+                    WHEN d.durumAd = N'Acil' THEN 6
+                    WHEN d.durumAd = N'Yoğun Bakım' THEN 6
+                    WHEN d.durumAd = N'Yatış' THEN 2
+                    ELSE 0
+                END
+              + CASE
+                    WHEN h.hSikayet LIKE N'%göğüs%' OR h.hSikayet LIKE N'%nefes%'
+                      OR h.hSikayet LIKE N'%kanama%' OR h.hSikayet LIKE N'%bilinç%'
+                      OR h.hSikayet LIKE N'%felç%' THEN 4
+                    WHEN h.hSikayet LIKE N'%ateş%' OR h.hSikayet LIKE N'%karın%'
+                      OR h.hSikayet LIKE N'%baş%' OR h.hSikayet LIKE N'%kırık%'
+                      OR h.hSikayet LIKE N'%bulantı%' THEN 1
+                    ELSE 0
+                END
+            ) AS TriyajPuani,
+            CONCAT(
+                CASE WHEN h.hYas >= 65 THEN N'Yaş 65+ (+2); ' ELSE N'' END,
+                CASE WHEN h.hYas <= 5 THEN N'Yaş 5 ve altı (+2); ' ELSE N'' END,
+                CASE WHEN h.hExMi = 1 THEN N'Ex hasta (+2); ' ELSE N'' END,
+                CASE
+                    WHEN d.durumAd = N'Acil' THEN N'Acil durum (+6); '
+                    WHEN d.durumAd = N'Yoğun Bakım' THEN N'Yoğun bakım (+6); '
+                    WHEN d.durumAd = N'Yatış' THEN N'Yatış (+2); '
+                    ELSE N''
+                END,
+                CASE
+                    WHEN h.hSikayet LIKE N'%göğüs%' OR h.hSikayet LIKE N'%nefes%'
+                      OR h.hSikayet LIKE N'%kanama%' OR h.hSikayet LIKE N'%bilinç%'
+                      OR h.hSikayet LIKE N'%felç%' THEN N'Kritik şikâyet (+4); '
+                    WHEN h.hSikayet LIKE N'%ateş%' OR h.hSikayet LIKE N'%karın%'
+                      OR h.hSikayet LIKE N'%baş%' OR h.hSikayet LIKE N'%kırık%'
+                      OR h.hSikayet LIKE N'%bulantı%' THEN N'Öncelikli şikâyet (+1); '
+                    ELSE N''
+                END
+            ) AS Gerekce
+        FROM dbo.tbl_HastaBilgi AS h
+        LEFT JOIN dbo.tbl_Durum AS d ON d.durumID = h.hDurum
+        LEFT JOIN dbo.tbl_Bolum AS b ON b.bolumID = h.hBolum
+    )
+    SELECT
+        ID AS HastaID,
+        AdSoyad,
+        hYas AS Yas,
+        hSikayet AS Sikayet,
+        durumAd AS Durum,
+        bolumAd AS Bolum,
+        TriyajPuani,
+        CASE
+            WHEN TriyajPuani >= 6 THEN N'Kırmızı'
+            WHEN TriyajPuani >= 3 THEN N'Sarı'
+            ELSE N'Yeşil'
+        END AS Seviye,
+        CASE
+            WHEN LTRIM(RTRIM(Gerekce)) = N'' THEN N'Belirgin risk faktörü yok'
+            ELSE LTRIM(RTRIM(Gerekce))
+        END AS Gerekce
+    FROM Triyaj
+    ORDER BY TriyajPuani DESC, hYas DESC, AdSoyad;
+END;
+GO
+
 PRINT N'Stored procedure''lar oluşturuldu.';
 GO
